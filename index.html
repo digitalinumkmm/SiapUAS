@@ -4,53 +4,83 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal UAS Interaktif</title>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--tx:#222;--mut:#6b7280;--bd:#e5e7eb;--pri:#1f4e79;--prit:#fff;--ok:#2e7d32;--okb:#e8f5e9;--no:#c62828;--nob:#ffebee;--wa:#b26a00;--wab:#fff4e0}
-@media (prefers-color-scheme:dark){:root{--bg:#14181d;--card:#1e242b;--tx:#eceff1;--mut:#9aa5b1;--bd:#2f3740;--pri:#6fa8dc;--prit:#10202e;--ok:#7bd88f;--okb:#163122;--no:#ff8a80;--nob:#3a1b1b;--wa:#ffb74d;--wab:#3a2c14}}
+:root{--bg:#fff;--soft:#f8fafc;--card:#fff;--tx:#0f172a;--mut:#64748b;--bd:#e2e8f0;--pri:#3b82f6;--prih:#2563eb;--pris:#eff6ff;--prit:#fff;--ok:#15803d;--okb:#dcfce7;--no:#dc2626;--nob:#fee2e2;--wa:#b45309;--wab:#fef3c7;--sh:0 8px 24px rgba(59,130,246,.28)}
+html[data-theme=dark]{--bg:#0b1220;--soft:#111a2e;--card:#111a2e;--tx:#e8edf7;--mut:#94a3b8;--bd:#1f2b45;--pri:#4f8ff7;--prih:#3b82f6;--pris:#16233f;--prit:#fff;--ok:#86efac;--okb:#12301f;--no:#fca5a5;--nob:#3a1717;--wa:#fcd34d;--wab:#3a2c0f;--sh:0 8px 24px rgba(0,0,0,.4)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 'Segoe UI',system-ui,-apple-system,sans-serif}
-.wrap{max-width:900px;margin:0 auto;padding:18px 14px 50px}
-header{position:sticky;top:0;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.18);background:var(--pri);color:var(--prit);border-radius:14px;padding:14px 18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{margin:0;font-size:22px}header p{margin:2px 0 0;opacity:.85;font-size:14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px 60px}
+nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+nav .in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;cursor:pointer}
+.logo b{color:var(--pri)}
+.logo svg{width:32px;height:32px}
+.navr{display:flex;align-items:center;gap:8px}
+.hero{padding:34px 0 8px}
+.hero h1{margin:0 0 6px;font-size:clamp(26px,4vw,38px);line-height:1.15;letter-spacing:-.02em}
+.hero p{margin:0;color:var(--mut)}
+.search{margin-top:18px;max-width:560px;position:relative}
+.search input{padding:14px 16px 14px 44px;border-radius:14px;font-size:16px;background:var(--soft)}
+.search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mut)}
+.sync{margin-top:10px;font-size:13px;color:var(--mut);cursor:pointer;display:inline-block}
+.stats{display:flex;flex-wrap:wrap;gap:14px 40px;margin:26px 0 10px}
+.stats div b{display:block;font-size:26px;font-weight:700;line-height:1.2}
+.stats div span{font-size:13px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;margin-bottom:14px}
 .center{text-align:center}.mut{color:var(--mut);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.grid .card{margin:0;display:flex;flex-direction:column;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-top:18px}
+.grid .card{margin:0;display:flex;flex-direction:column;gap:10px;transition:box-shadow .2s,transform .2s}
+.grid .card:hover{box-shadow:0 10px 28px rgba(15,23,42,.08);transform:translateY(-2px)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sb{justify-content:space-between}
-h3{margin:0;font-size:17px}
+h3{margin:0;font-size:17px;font-weight:600;line-height:1.3}
 .pct{font-size:24px;font-weight:700;color:var(--pri)}
-.bar{height:8px;background:var(--bd);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);transition:width .3s}
-.chip{font-size:12px;padding:2px 10px;border-radius:20px;font-weight:600;align-self:flex-start}
-.chip.ok{background:var(--okb);color:var(--ok)}.chip.no{background:var(--nob);color:var(--no)}.chip.wa{background:var(--wab);color:var(--wa)}.chip.gr{background:var(--bd);color:var(--mut)}
-button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:9px 14px}
-button.pri{background:var(--pri);color:var(--prit);border-color:var(--pri);font-weight:600}
+.bar{height:8px;background:var(--bd);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);border-radius:8px;transition:width .35s}
+.chip{font-size:12px;padding:3px 11px;border-radius:20px;font-weight:600;align-self:flex-start;display:inline-block}
+.chip.ok{background:var(--okb);color:var(--ok)}.chip.no{background:var(--nob);color:var(--no)}.chip.wa{background:var(--wab);color:var(--wa)}.chip.gr{background:var(--soft);color:var(--mut);border:1px solid var(--bd)}
+button{font:inherit;font-weight:500;cursor:pointer;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 18px;transition:background .15s,box-shadow .15s}
+button:hover:not(:disabled){background:var(--soft)}
+button.pri{background:var(--pri);color:var(--prit);border-color:var(--pri);font-weight:600;box-shadow:var(--sh)}
+button.pri:hover:not(:disabled){background:var(--prih)}
 button.danger{background:var(--no);color:#fff;border-color:var(--no);font-weight:600}
-button.sm{padding:5px 10px;font-size:13px}button:disabled{opacity:.5;cursor:default}
-header button{background:rgba(255,255,255,.18);color:var(--prit);border-color:rgba(255,255,255,.5)}
-.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 14px;font-size:15px}
-.opt:hover:not(:disabled){background:var(--bg)}
+button.sm{padding:6px 12px;font-size:13px;border-radius:10px}
+button.ic{padding:8px 10px;line-height:0}
+button:disabled{opacity:.5;cursor:default}
+.opt{display:block;width:100%;text-align:left;margin:10px 0;padding:14px 16px;font-size:15px;border-radius:14px}
 .opt.ok{background:var(--okb);border-color:var(--ok);color:var(--ok);font-weight:600}
 .opt.no{background:var(--nob);border-color:var(--no);color:var(--no)}
-input[type=number],input[type=text],select{font:inherit;width:100%;padding:10px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
-label.ck{display:flex;gap:8px;align-items:center;margin:10px 0}
-.big{font-size:46px;font-weight:700;color:var(--pri);line-height:1.1}
-.wi{border-top:1px solid var(--bd);padding:10px 0}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99;padding:14px}
-.mbox{background:var(--card);border-radius:14px;padding:22px;max-width:480px;width:100%;max-height:90vh;overflow:auto}
+input[type=number],input[type=text],select{font:inherit;width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);outline:none}
+input:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pris)}
+input[type=file]{font:inherit;width:100%;color:var(--mut)}
+label.ck{display:flex;gap:8px;align-items:center;margin:12px 0}
+.big{font-size:52px;font-weight:700;color:var(--pri);line-height:1.1}
+.wi{border-top:1px solid var(--bd);padding:11px 0}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:99;padding:14px}
+.mbox{background:var(--card);border-radius:18px;padding:24px;max-width:480px;width:100%;max-height:90vh;overflow:auto;border:1px solid var(--bd)}
 .hidden{display:none!important}
-code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:13px}
+code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
+.sec{max-width:640px;margin:26px auto 0}
+@media(max-width:560px){.stats{gap:14px 26px}.pct{font-size:22px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div><h1>Portal UAS Interaktif</h1><p>Latihan soal & pantau penguasaan per mata kuliah</p><p id="sync" onclick="loadProgress()" style="font-size:12px;margin-top:4px;cursor:pointer" title="Klik untuk sinkron ulang">Menyinkronkan...</p></div>
-    <button onclick="openUpload()">+ Upload Soal Baru</button>
-  </header>
-  <main id="app"></main>
-</div>
-<div id="modal" class="modal hidden"><div class="mbox" id="mbox"></div></div>
+<nav><div class="in">
+  <div class="logo" onclick="goHome()">
+    <svg viewBox="0 0 32 32" fill="none"><rect x="2" y="2" width="28" height="28" rx="8" fill="#3b82f6"/><path d="M8 12l8-4 8 4-8 4-8-4z" fill="#fff"/><path d="M11 15v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4l-5 2.5-5-2.5z" fill="#fff" opacity=".85"/></svg>
+    <span>Portal <b>UAS</b></span>
+  </div>
+  <div class="navr">
+    <button class="sm" onclick="askHist(null)">Riwayat</button>
+    <button class="sm ic" onclick="toggleTheme()" title="Mode gelap/terang" aria-label="Mode gelap/terang"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
+    <button class="pri sm" onclick="openUpload()">+ Upload Soal</button>
+  </div>
+</div></nav>
+<div class="wrap"><main id="app"></main></div>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbz2aKwmjfjMFjCJU_o3NHHRQjY-ozJjJGGCaJf7WxA_WLlCHtituMWm2BhSbwWctrjJdw/exec";
@@ -58,18 +88,20 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const nice = n => String(n).replace(/_/g, ' ');
-// Sheet bernama otomatis Google Sheets (Sheet1, Sheet400, dst) tidak ditampilkan sebagai mata kuliah
 const isAuto = n => /^Sheet\d+$/i.test(String(n).trim());
+const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
-let sheets = [], cache = {}, V = { v: 'home' }, Q = null, prog = {}, hidden = [], hist = [], pending = {}, pendS = [];
-try {
-  prog = JSON.parse(localStorage.getItem('uas_progress_v1') || '{}');
-  hidden = JSON.parse(localStorage.getItem('uas_hidden_v1') || '[]');
-  hist = JSON.parse(localStorage.getItem('uas_hist_v1') || '[]');
-} catch (e) {}
-const saveP = () => { try { localStorage.setItem('uas_progress_v1', JSON.stringify(prog)); } catch (e) {} };
-const saveH = () => { try { localStorage.setItem('uas_hidden_v1', JSON.stringify(hidden)); } catch (e) {} };
-const saveHist = () => { try { localStorage.setItem('uas_hist_v1', JSON.stringify(hist.slice(-500))); } catch (e) {} };
+/* ---------- tema ---------- */
+function applyTheme() { const t = localStorage.getItem('uas_theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); document.documentElement.dataset.theme = t; }
+function toggleTheme() { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('uas_theme', t); } catch (e) {} applyTheme(); }
+applyTheme();
+
+/* ---------- state ---------- */
+let list = LS.get('uas_home_v2', []), cache = {}, V = { v: 'home', q: '' }, Q = null;
+let prog = LS.get('uas_progress_v1', {}), hidden = LS.get('uas_hidden_v1', []), hist = LS.get('uas_hist_v1', []);
+let pending = {}, pendS = [], syncState = null, flushTimer = null, loaded = false;
+const saveP = () => LS.set('uas_progress_v1', prog);
+const saveHist = () => LS.set('uas_hist_v1', hist.slice(-500));
 const qkey = q => q.id + ':' + String(q.soal).slice(0, 40);
 
 async function parseResp(r) {
@@ -77,8 +109,8 @@ async function parseResp(r) {
   try { return JSON.parse(t); } catch (e) { throw new Error('Respons server bukan JSON. Pastikan deployment: Who has access = Anyone'); }
 }
 async function api(p) { const r = await fetch(API_URL + '?' + p); return parseResp(r); }
-async function post(body) {
-  const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) });
+async function post(body, keep) {
+  const r = await fetch(API_URL, { method: 'POST', keepalive: !!keep, body: JSON.stringify(body) });
   const j = await parseResp(r);
   if (j.status !== 'success') throw new Error(j.message || 'gagal menyimpan');
   return j;
@@ -86,40 +118,74 @@ async function post(body) {
 
 /* ---------- status sinkron ---------- */
 function setSync(ok, msg) {
+  syncState = ok === null ? 'busy' : ok ? 'ok' : (msg || 'gagal terhubung');
   const e = $('#sync'); if (!e) return;
-  e.textContent = ok ? '☁️ Progres & riwayat tersimpan di Google Sheets' : '⚠️ Hanya tersimpan di perangkat ini: ' + (msg || 'gagal terhubung') + ' (klik untuk coba lagi)';
+  e.textContent = syncText();
+}
+function syncText() {
+  if (syncState === 'busy' || syncState === null) return '⏳ Menyinkronkan...';
+  if (syncState === 'ok') return '☁️ Progres & riwayat tersimpan online (sinkron di semua perangkat)';
+  return '⚠️ Hanya tersimpan di perangkat ini: ' + syncState + ' (klik untuk coba lagi)';
 }
 
 /* ---------- data ---------- */
-async function loadSheets() {
-  $('#app').innerHTML = '<div class="card center">Memuat daftar mata kuliah...</div>';
+async function loadHome() {
+  setSync(null);
   try {
-    const j = await api('action=getSheets');
-    if (j.status !== 'success') throw new Error(j.message || 'getSheets gagal');
-    sheets = j.sheets.filter(n => !hidden.includes(n) && !String(n).startsWith('_') && !isAuto(n));
+    const j = await api('action=getHome');
+    if (j.status !== 'success') throw new Error(j.version ? (j.message || 'getHome gagal') : 'Deployment Apps Script masih versi LAMA. Lakukan Deploy > Manage deployments > New version');
+    if (!j.sheets || !j.progress) throw new Error('Deployment Apps Script masih versi LAMA. Lakukan Deploy > Manage deployments > New version');
+
+    list = j.sheets.filter(x => !hidden.includes(x.name) && !isAuto(x.name));
+    LS.set('uas_home_v2', list);
+
+    // gabungkan progres lokal dengan server (percobaan lebih banyak menang)
+    const sp = j.progress, ups = [];
+    Object.keys(prog).forEach(m => Object.keys(prog[m]).forEach(k => {
+      const l = prog[m][k], s = sp[m] && sp[m][k];
+      if (l && l.n && (!s || l.n > s.n)) { ups.push({ matkul: m, key: k, n: l.n, c: l.c, l: l.l }); (sp[m] = sp[m] || {})[k] = l; }
+    }));
+    const serverT = new Set((j.history || []).map(h => h.t));
+    const newSess = hist.filter(h => !serverT.has(h.t));
+    prog = sp;
+    const seen = new Set(), merged = [];
+    (j.history || []).concat(hist).forEach(h => { if (!seen.has(h.t)) { seen.add(h.t); merged.push(h); } });
+    hist = merged.sort((a, b) => a.t - b.t);
+    saveP(); saveHist(); loaded = true;
     render();
-    loadProgress();
-    loadAll();
+
+    if (ups.length || newSess.length) {
+      const CH = 300; let first = true;
+      for (let i = 0; i < Math.max(ups.length, 1); i += CH) {
+        await post({ action: 'saveProgress', updates: ups.slice(i, i + CH), sessions: first ? newSess : [] });
+        first = false;
+      }
+    }
+    setSync(true);
   } catch (e) {
-    $('#app').innerHTML = '<div class="card center">Gagal memuat daftar mata kuliah.<br><span class="mut">' + esc(e.message) + '</span><br><br><button class="pri" onclick="loadSheets()">Coba lagi</button></div>';
+    setSync(false, e.message);
+    if (!list.length) $('#app').innerHTML = '<div class="card center sec">Gagal memuat daftar mata kuliah.<br><span class="mut">' + esc(e.message) + '</span><br><br><button class="pri" onclick="loadHome()">Coba lagi</button></div>';
   }
 }
-// Muat soal maksimal 3 sekaligus supaya Apps Script tidak kebanjiran
-async function loadAll() {
-  const queue = sheets.slice();
-  const worker = async () => { while (queue.length) await loadQ(queue.shift()); };
-  await Promise.all([worker(), worker(), worker()]);
+
+// Soal diambil saat dibutuhkan, lalu disimpan di browser. Dipakai ulang selama jumlah soal sama.
+async function ensureQ(n) {
+  const it = list.find(x => x.name === n);
+  if (cache[n] && (!it || cache[n].length === it.count)) return;
+  const loc = LS.get('uas_q_' + n, null);
+  if (loc && it && loc.count === it.count && loc.data) { cache[n] = loc.data; return; }
+  const j = await api('action=getQuestions&sheet=' + encodeURIComponent(n));
+  if (j.status !== 'success') throw new Error(j.message || 'gagal memuat soal');
+  cache[n] = j.data || [];
+  LS.set('uas_q_' + n, { count: cache[n].length, data: cache[n] });
 }
-async function loadQ(n, force) {
-  if (cache[n] && !force) return;
-  try { const j = await api('action=getQuestions&sheet=' + encodeURIComponent(n)); if (j.status === 'success') cache[n] = j.data || []; } catch (e) {}
-  if (V.v === 'home') render();
-}
+
 function stat(n) {
-  const qs = cache[n]; if (!qs) return null;
-  const P = prog[n] || {}; let m = 0, t = 0, a = 0, c = 0;
-  qs.forEach(q => { const x = P[qkey(q)]; if (x && x.n) { t++; a += x.n; c += x.c; if (x.l === 1) m++; } });
-  return { total: qs.length, m, t, pct: qs.length ? Math.round(m / qs.length * 100) : 0, acc: a ? Math.round(c / a * 100) : 0 };
+  const it = list.find(x => x.name === n), total = it ? it.count : 0, P = prog[n] || {};
+  let m = 0, t = 0, a = 0, c = 0;
+  Object.keys(P).forEach(k => { const x = P[k]; if (x && x.n) { t++; a += x.n; c += x.c; if (x.l === 1) m++; } });
+  m = Math.min(m, total);
+  return { total, m, t: Math.min(t, total), pct: total ? Math.min(100, Math.round(m / total * 100)) : 0, acc: a ? Math.round(c / a * 100) : 0 };
 }
 function level(p, t) {
   if (!t) return ['Belum dicoba', 'gr'];
@@ -129,103 +195,85 @@ function level(p, t) {
   return ['Perlu banyak latihan', 'no'];
 }
 
-/* ---------- sinkron progres ke Google Sheets ---------- */
-// Menggabungkan data lokal (browser) dengan data server. Yang percobaannya lebih banyak dipakai.
-let syncing = false;
-async function loadProgress() {
-  if (syncing) return;
-  syncing = true;
-  const el = $('#sync'); if (el) el.textContent = 'Menyinkronkan...';
-  try {
-    let j = await api('action=getProgress');
-    if (!j.version) throw new Error('Deployment Apps Script masih versi LAMA. Lakukan Deploy > Manage deployments > New version');
-    if (j.status !== 'success' || !j.progress) throw new Error(j.message || 'getProgress gagal');
-    const sp = j.progress, ups = [];
-    Object.keys(prog).forEach(m => Object.keys(prog[m]).forEach(k => {
-      const l = prog[m][k], s = sp[m] && sp[m][k];
-      if (l && l.n && (!s || l.n > s.n)) ups.push({ matkul: m, key: k, n: l.n, c: l.c, l: l.l });
-    }));
-    const serverT = new Set((j.history || []).map(h => h.t));
-    const newSess = hist.filter(h => !serverT.has(h.t));
-
-    if (ups.length || newSess.length) {
-      const CH = 200;
-      let first = true;
-      for (let i = 0; i < Math.max(ups.length, 1); i += CH) {
-        await post({ action: 'saveProgress', updates: ups.slice(i, i + CH), sessions: first ? newSess : [] });
-        first = false;
-      }
-      j = await api('action=getProgress');
-      if (j.status !== 'success' || !j.progress) throw new Error(j.message || 'getProgress gagal');
-    }
-    prog = j.progress;
-    const seen = new Set(), merged = [];
-    (j.history || []).concat(hist).forEach(h => { if (!seen.has(h.t)) { seen.add(h.t); merged.push(h); } });
-    hist = merged.sort((a, b) => a.t - b.t);
-    saveP(); saveHist();
-    setSync(true);
-  } catch (e) { setSync(false, e.message); }
-  syncing = false;
-  if (V.v === 'home') render();
-}
+/* ---------- simpan progres online ---------- */
+function schedFlush() { clearTimeout(flushTimer); flushTimer = setTimeout(flush, 1500); }
 async function flush() {
+  clearTimeout(flushTimer);
   const ups = Object.values(pending), ss = pendS;
   if (!ups.length && !ss.length) return;
   pending = {}; pendS = [];
-  try {
-    const r = await fetch(API_URL, { method: 'POST', keepalive: true, body: JSON.stringify({ action: 'saveProgress', updates: ups, sessions: ss }) });
-    const j = await parseResp(r); if (j.status !== 'success') throw new Error(j.message || 'gagal menyimpan');
-    setSync(true);
-  } catch (e) { ups.forEach(u => { pending[u.matkul + '||' + u.key] = u; }); pendS = ss.concat(pendS); setSync(false, e.message); }
+  try { await post({ action: 'saveProgress', updates: ups, sessions: ss }, true); setSync(true); }
+  catch (e) { ups.forEach(u => { pending[u.matkul + '||' + u.key] = u; }); pendS = ss.concat(pendS); setSync(false, e.message); }
 }
 function finishSession() {
-  if (!Q || !Q.res.length) return;
+  if (!Q || !Q.res.length || Q.done) return;
+  Q.done = true;
   const s = { matkul: Q.name, total: Q.res.length, benar: Q.res.filter(r => r.ok).length, t: Date.now() };
   hist.push(s); saveHist(); pendS.push(s); flush();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+addEventListener('pagehide', flush);
+
 function askHist(i) {
-  const n = sheets[i], L = hist.filter(h => h.matkul === n).sort((a, b) => b.t - a.t).slice(0, 30);
-  modal(`<h3>Riwayat: ${esc(nice(n))}</h3>` + (L.length ? L.map(h => `<div class="wi row sb"><span class="mut">${new Date(h.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</span><span><b>${Math.round(h.benar / h.total * 100)}%</b> (${h.benar}/${h.total})</span></div>`).join('') : '<p class="mut">Belum ada riwayat latihan.</p>') + '<div class="row" style="margin-top:12px"><button onclick="closeModal()">Tutup</button></div>');
+  const n = i === null ? null : list[i].name;
+  const L = hist.filter(h => !n || h.matkul === n).sort((a, b) => b.t - a.t).slice(0, 40);
+  modal(`<h3 style="margin-bottom:4px">Riwayat${n ? ': ' + esc(nice(n)) : ' pengerjaan'}</h3><div class="mut" style="margin-bottom:8px">Tersinkron online, sama di semua perangkat.</div>` +
+    (L.length ? L.map(h => `<div class="wi row sb"><span><b>${Math.round(h.benar / h.total * 100)}%</b> (${h.benar}/${h.total})${n ? '' : '<br><span class="mut">' + esc(nice(h.matkul)) + '</span>'}</span><span class="mut">${new Date(h.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}</span></div>`).join('') : '<p class="mut">Belum ada riwayat latihan.</p>') +
+    '<div class="row" style="margin-top:14px"><button onclick="closeModal()">Tutup</button></div>');
 }
 
 /* ---------- views ---------- */
 function render() { $('#app').innerHTML = ({ home, setup, quiz, result })[V.v](); }
+function goHome() { V = { v: 'home', q: '' }; render(); }
 
-function home() {
-  let T = 0, M = 0;
-  sheets.forEach(n => { const s = stat(n); if (s) { T += s.total; M += s.m; } });
-  const op = T ? Math.round(M / T * 100) : 0;
-  let h = '';
-  if (sheets.length) h += `<div class="card"><div class="row sb"><b>Kesiapan keseluruhan</b><span class="pct">${op}%</span></div><div class="bar"><i style="width:${op}%"></i></div><div class="mut" style="margin-top:6px">${sheets.length} mata kuliah · ${T} soal. Soal dihitung dikuasai jika jawaban terakhirmu benar.</div></div>`;
-  else h += '<div class="card center">Belum ada mata kuliah. Klik "+ Upload Soal Baru".</div>';
-  h += '<div class="grid">' + sheets.map((n, i) => {
-    const s = stat(n);
-    if (!s) return `<div class="card"><h3>${esc(nice(n))}</h3><div class="mut">Memuat soal...</div><button class="sm danger" onclick="askDel(${i})">Hapus</button></div>`;
-    const lv = level(s.pct, s.t);
+function gridHTML() {
+  const q = (V.q || '').toLowerCase().trim();
+  const items = list.map((x, i) => ({ x, i })).filter(o => !q || nice(o.x.name).toLowerCase().includes(q));
+  if (!items.length) return '<div class="mut" style="grid-column:1/-1;padding:20px 0">Tidak ada mata kuliah yang cocok.</div>';
+  return items.map(({ x, i }) => {
+    const n = x.name, s = stat(n), lv = level(s.pct, s.t);
     return `<div class="card"><div class="row sb"><h3>${esc(nice(n))}</h3><span class="pct">${s.pct}%</span></div>
       <div class="bar"><i style="width:${s.pct}%"></i></div>
       <span class="chip ${lv[1]}">${lv[0]}</span>
       <div class="mut">${s.m} dikuasai · ${s.t} dari ${s.total} soal pernah dicoba · akurasi ${s.acc}%</div>
-      <div class="row" style="margin-top:6px"><button class="pri" ${s.total ? '' : 'disabled'} onclick="openSetup(${i})">Mulai Latihan</button><button class="sm" onclick="askHist(${i})">Riwayat</button><button class="sm" onclick="askDel(${i})">Hapus</button></div></div>`;
-  }).join('') + '</div>';
-  return h;
+      <div class="row" style="margin-top:4px"><button class="pri" onclick="openSetup(${i})">Mulai Latihan</button><button class="sm" onclick="askHist(${i})">Riwayat</button><button class="sm" onclick="askDel(${i})">Hapus</button></div></div>`;
+  }).join('');
+}
+function onSearch(v) { V.q = v; const g = $('#grid'); if (g) g.innerHTML = gridHTML(); }
+
+function home() {
+  let T = 0, M = 0, A = 0, C = 0;
+  list.forEach(x => { const s = stat(x.name), P = prog[x.name] || {}; T += s.total; M += s.m; Object.keys(P).forEach(k => { A += P[k].n || 0; C += P[k].c || 0; }); });
+  const op = T ? Math.round(M / T * 100) : 0, acc = A ? Math.round(C / A * 100) : 0;
+  return `<section class="hero"><h1>Latihan soal UAS, pantau penguasaanmu</h1><p>Upload soal, latihan kapan saja, progres tersimpan online di semua perangkat.</p>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="text" placeholder="Cari mata kuliah..." value="${esc(V.q || '')}" oninput="onSearch(this.value)"></div>
+    <span class="sync" id="sync" onclick="loadHome()" title="Klik untuk sinkron ulang">${syncText()}</span></section>
+    <div class="stats"><div><b>${list.length}</b><span>mata kuliah</span></div><div><b>${T}</b><span>total soal</span></div><div><b>${op}%</b><span>kesiapan keseluruhan</span></div><div><b>${acc}%</b><span>akurasi jawaban</span></div></div>
+    ${list.length ? '' : (loaded ? '<div class="card center">Belum ada mata kuliah. Klik "+ Upload Soal".</div>' : '<div class="card center">Memuat daftar mata kuliah...</div>')}
+    <div class="grid" id="grid">${gridHTML()}</div>`;
 }
 
-function openSetup(i, pool) { V = { v: 'setup', i, pool: pool || null, msg: '' }; render(); }
+async function openSetup(i, pool) {
+  if (!pool) {
+    modal('<p>Memuat soal...</p>');
+    try { await ensureQ(list[i].name); closeModal(); }
+    catch (e) { modal(`<h3>Gagal memuat soal</h3><p class="mut">${esc(e.message)}</p><div class="row"><button class="pri" onclick="openSetup(${i})">Coba lagi</button><button onclick="closeModal()">Tutup</button></div>`); return; }
+  }
+  V = { v: 'setup', i, pool: pool || null, msg: '' }; render(); scrollTo(0, 0);
+}
 function weakOf(n) { const P = prog[n] || {}; return cache[n].filter(q => { const x = P[qkey(q)]; return !x || x.l !== 1; }); }
 function setup() {
-  const n = sheets[V.i], all = cache[n], tot = V.pool ? V.pool.length : all.length, weak = V.pool ? [] : weakOf(n);
+  const n = list[V.i].name, all = cache[n], tot = V.pool ? V.pool.length : all.length, weak = V.pool ? [] : weakOf(n);
   const d = Math.min(20, tot);
-  return `<div class="card"><h3>${esc(nice(n))}</h3><div class="mut">${V.pool ? 'Mengulang soal yang tadi salah: ' + tot + ' soal' : tot + ' soal tersedia'}</div>
+  return `<div class="card sec"><h3 style="font-size:20px">${esc(nice(n))}</h3><div class="mut">${V.pool ? 'Mengulang soal yang tadi salah: ' + tot + ' soal' : tot + ' soal tersedia'}</div>
     <p style="margin-bottom:4px">Jumlah soal yang ingin dikerjakan</p>
     <input type="number" id="cnt" min="1" max="${tot}" value="${d}">
     <div class="row" style="margin-top:8px">${[10, 25, 50].filter(x => x < tot).map(x => `<button class="sm" onclick="$('#cnt').value=${x}">${x}</button>`).join('')}<button class="sm" onclick="$('#cnt').value=${tot}">Semua (${tot})</button></div>
     ${V.pool ? '' : `<p style="margin-bottom:4px">Ambil soal dari</p><select id="mode"><option value="all">Semua soal (${all.length})</option><option value="weak">Hanya yang belum dikuasai (${weak.length})</option></select>`}
     <label class="ck"><input type="checkbox" id="so" checked> Acak urutan pilihan jawaban</label>
     <div class="mut">Urutan soal selalu diacak.</div>
-    <div id="smsg" style="color:var(--no);margin-top:8px">${esc(V.msg)}</div>
-    <div class="row" style="margin-top:12px"><button class="pri" onclick="startQuiz()">Mulai Kuis</button><button onclick="V={v:'home'};render()">Kembali</button></div></div>`;
+    <div style="color:var(--no);margin-top:8px">${esc(V.msg)}</div>
+    <div class="row" style="margin-top:14px"><button class="pri" onclick="startQuiz()">Mulai Kuis</button><button onclick="goHome()">Kembali</button></div></div>`;
 }
 function buildItem(q, so) {
   let opts = [];
@@ -234,20 +282,20 @@ function buildItem(q, so) {
   return { q, opts };
 }
 function startQuiz() {
-  const n = sheets[V.i], mode = $('#mode') ? $('#mode').value : 'all';
+  const n = list[V.i].name, mode = $('#mode') ? $('#mode').value : 'all';
   const pool = V.pool || (mode === 'weak' ? weakOf(n) : cache[n]);
   if (!pool.length) { V.msg = 'Tidak ada soal pada pilihan ini. Semua soal sudah dikuasai!'; render(); return; }
   const c = Math.max(1, Math.min(pool.length, parseInt($('#cnt').value) || 1)), so = $('#so').checked;
   const items = shuf(pool).slice(0, c).map(q => buildItem(q, so)).filter(it => it.opts.length > 1 && it.opts.some(o => o.c));
   if (!items.length) { V.msg = 'Soal tidak valid (pilihan/kunci jawaban kosong).'; render(); return; }
-  Q = { i: V.i, name: n, items, idx: 0, pick: null, res: [] };
-  V = { v: 'quiz' }; render();
+  Q = { i: V.i, name: n, items, idx: 0, pick: null, res: [], done: false };
+  V = { v: 'quiz' }; render(); scrollTo(0, 0);
 }
 function quiz() {
   const it = Q.items[Q.idx], n = Q.items.length, sc = Q.res.filter(r => r.ok).length;
-  let h = `<div class="card"><div class="bar" style="margin-bottom:12px"><i style="width:${Q.idx / n * 100}%"></i></div>
-    <div class="row sb"><b>Soal ${Q.idx + 1} dari ${n}</b><span>Benar: ${sc}</span></div>
-    <h3 style="margin:14px 0 8px;font-weight:600">${esc(it.q.soal)}</h3>`;
+  let h = `<div class="card sec"><div class="bar" style="margin-bottom:14px"><i style="width:${Q.idx / n * 100}%"></i></div>
+    <div class="row sb"><b>Soal ${Q.idx + 1} dari ${n}</b><span class="chip ok">Benar: ${sc}</span></div>
+    <h3 style="margin:16px 0 8px;font-weight:600;font-size:18px">${esc(it.q.soal)}</h3>`;
   it.opts.forEach((o, j) => {
     let cls = 'opt';
     if (Q.pick !== null) { if (o.c) cls += ' ok'; else if (j === Q.pick) cls += ' no'; }
@@ -258,7 +306,7 @@ function quiz() {
     h += `<p><span class="chip ${ok ? 'ok' : 'no'}">${ok ? 'Benar' : 'Salah'}</span>${ok ? '' : ' Jawaban benar: <b>' + String.fromCharCode(65 + it.opts.findIndex(o => o.c)) + '</b>'}</p>
       <button class="pri" onclick="nextQ()">${Q.idx + 1 < n ? 'Soal Berikutnya' : 'Lihat Hasil'}</button>`;
   }
-  return h + `</div><button class="sm" onclick="endQuiz()">Keluar</button>`;
+  return h + `</div><div class="sec" style="margin-top:12px"><button class="sm" onclick="endQuiz()">Keluar</button></div>`;
 }
 function pick(j) {
   if (Q.pick !== null) return;
@@ -266,17 +314,17 @@ function pick(j) {
   const it = Q.items[Q.idx], ok = it.opts[j].c, P = prog[Q.name] = prog[Q.name] || {}, k = qkey(it.q), x = P[k] = P[k] || { n: 0, c: 0, l: 0 };
   x.n++; if (ok) x.c++; x.l = ok ? 1 : 0; saveP();
   pending[Q.name + '||' + k] = { matkul: Q.name, key: k, n: x.n, c: x.c, l: x.l };
-  if (Object.keys(pending).length >= 5) flush();
+  schedFlush();
   Q.res.push({ it, pick: j, ok }); render();
 }
-function nextQ() { Q.pick = null; Q.idx++; if (Q.idx >= Q.items.length) { finishSession(); V = { v: 'result' }; } else V = { v: 'quiz' }; render(); }
-function endQuiz() { finishSession(); V = { v: 'home' }; render(); }
+function nextQ() { Q.pick = null; Q.idx++; if (Q.idx >= Q.items.length) { finishSession(); V = { v: 'result' }; } else V = { v: 'quiz' }; render(); scrollTo(0, 0); }
+function endQuiz() { finishSession(); V = { v: 'home', q: '' }; render(); }
 function result() {
   const n = Q.res.length, ok = Q.res.filter(r => r.ok).length, p = Math.round(ok / n * 100), w = Q.res.filter(r => !r.ok), s = stat(Q.name), lv = level(s.pct, s.t);
-  let h = `<div class="card center"><div class="mut">Hasil latihan</div><div class="big">${p}%</div><div>${ok} benar dari ${n} soal</div></div>
-    <div class="card"><div class="row sb"><b>Penguasaan ${esc(nice(Q.name))}</b><span class="pct">${s.pct}%</span></div><div class="bar"><i style="width:${s.pct}%"></i></div><span class="chip ${lv[1]}" style="margin-top:8px">${lv[0]}</span><div class="mut" style="margin-top:6px">${s.m} dari ${s.total} soal dikuasai · akurasi keseluruhan ${s.acc}%</div></div>`;
+  let h = `<div class="sec"><div class="card center"><div class="mut">Hasil latihan</div><div class="big">${p}%</div><div>${ok} benar dari ${n} soal</div></div>
+    <div class="card"><div class="row sb"><b>Penguasaan ${esc(nice(Q.name))}</b><span class="pct">${s.pct}%</span></div><div class="bar"><i style="width:${s.pct}%"></i></div><span class="chip ${lv[1]}" style="margin-top:10px">${lv[0]}</span><div class="mut" style="margin-top:6px">${s.m} dari ${s.total} soal dikuasai · akurasi keseluruhan ${s.acc}%</div></div>`;
   if (w.length) h += `<div class="card"><b>Soal yang salah (${w.length})</b>` + w.map(r => `<div class="wi"><div>${esc(r.it.q.soal)}</div><div style="color:var(--no)">Jawabanmu: ${esc(r.it.opts[r.pick].t)}</div><div style="color:var(--ok)">Benar: ${esc(r.it.opts.find(o => o.c).t)}</div></div>`).join('') + '</div>';
-  h += '<div class="row">' + (w.length ? '<button class="pri" onclick="retryWrong()">Ulangi yang salah</button>' : '') + `<button onclick="openSetup(${Q.i})">Kuis baru</button><button onclick="V={v:'home'};render()">Beranda</button></div>`;
+  h += '<div class="row">' + (w.length ? '<button class="pri" onclick="retryWrong()">Ulangi yang salah</button>' : '') + `<button onclick="openSetup(${Q.i})">Kuis baru</button><button onclick="goHome()">Beranda</button></div></div>`;
   return h;
 }
 function retryWrong() { openSetup(Q.i, Q.res.filter(r => !r.ok).map(r => r.it.q)); }
@@ -287,27 +335,27 @@ function closeModal() { $('#modal').classList.add('hidden'); }
 
 /* ---------- hapus mata kuliah ---------- */
 function askDel(i) {
-  modal(`<h3>Hapus mata kuliah?</h3><p>"<b>${esc(nice(sheets[i]))}</b>" beserta seluruh soal dan progres latihannya akan dihapus dari Google Sheets.</p>
+  modal(`<h3>Hapus mata kuliah?</h3><p>"<b>${esc(nice(list[i].name))}</b>" beserta seluruh soalnya akan dihapus dari Google Sheets.</p>
     <div class="row"><button class="danger" onclick="doDel(${i})">Ya, hapus</button><button onclick="closeModal()">Batal</button></div>`);
 }
-function removeLocal(i) { const n = sheets[i]; sheets.splice(i, 1); delete cache[n]; delete prog[n]; saveP(); closeModal(); render(); }
+function removeLocal(i) { const n = list[i].name; list.splice(i, 1); delete cache[n]; try { localStorage.removeItem('uas_q_' + n); } catch (e) {} LS.set('uas_home_v2', list); closeModal(); render(); }
 async function doDel(i) {
-  const n = sheets[i]; modal('<p>Menghapus...</p>');
+  const n = list[i].name; modal('<p>Menghapus...</p>');
   try {
     const j = await api('action=deleteSheet&sheet=' + encodeURIComponent(n));
     if (j.status === 'success') { removeLocal(i); return; }
     throw new Error(j.message || '');
   } catch (e) {
-    modal(`<h3>Belum bisa dihapus dari server</h3><p>Script Google Sheets-mu belum punya perintah hapus (<code>deleteSheet</code>), atau terjadi kendala koneksi.</p>
-      <p>Kamu bisa menyembunyikannya dari daftar ini saja (data di Google Sheets tetap aman), atau tambahkan kode hapus ke Apps Script lalu coba lagi.</p>
+    modal(`<h3>Belum bisa dihapus dari server</h3><p class="mut">${esc(e.message)}</p>
+      <p>Kamu bisa menyembunyikannya dari daftar ini saja (data di Google Sheets tetap aman).</p>
       <div class="row"><button class="pri" onclick="hideLocal(${i})">Sembunyikan saja</button><button onclick="closeModal()">Tutup</button></div>`);
   }
 }
-function hideLocal(i) { hidden.push(sheets[i]); saveH(); removeLocal(i); }
+function hideLocal(i) { hidden.push(list[i].name); LS.set('uas_hidden_v1', hidden); removeLocal(i); }
 
 /* ---------- upload ---------- */
 function openUpload() {
-  modal(`<h3>Upload Soal Baru ke Google Sheets</h3>
+  modal(`<h3>Upload Soal Baru</h3>
     <p class="mut">Format header file Excel/CSV: <b>id, soal, opsi_a, opsi_b, opsi_c, opsi_d, jawaban</b></p>
     <p style="margin-bottom:4px">Nama Mata Kuliah (nama sheet baru)</p><input type="text" id="up-name" placeholder="Misal: Manajemen_Keuangan">
     <p style="margin-bottom:4px">Pilih file (.xlsx / .csv)</p><input type="file" id="up-file" accept=".xlsx,.xls,.csv">
@@ -319,6 +367,7 @@ function processUpload() {
   if (!name) { m.style.color = 'var(--no)'; m.textContent = 'Masukkan nama mata kuliah dulu.'; return; }
   if (isAuto(name)) { m.style.color = 'var(--no)'; m.textContent = 'Nama seperti "Sheet123" disembunyikan portal. Pakai nama lain.'; return; }
   if (!f) { m.style.color = 'var(--no)'; m.textContent = 'Pilih file soal dulu.'; return; }
+  if (typeof XLSX === 'undefined') { m.style.color = 'var(--no)'; m.textContent = 'Library Excel belum termuat, coba lagi sebentar.'; return; }
   const btn = $('#up-btn'); btn.disabled = true; btn.textContent = 'Mengunggah...';
   const rd = new FileReader();
   rd.onload = async e => {
@@ -327,14 +376,15 @@ function processUpload() {
       const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
       const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ matkul: name, questions: data }) });
       const j = await parseResp(r);
-      if (j.status === 'success') { delete cache[name]; closeModal(); loadSheets(); }
+      if (j.status === 'success') { delete cache[name]; try { localStorage.removeItem('uas_q_' + name); } catch (e2) {} closeModal(); loadHome(); }
       else { m.style.color = 'var(--no)'; m.textContent = 'Gagal upload: ' + j.message; btn.disabled = false; btn.textContent = 'Unggah Sekarang'; }
     } catch (err) { m.style.color = 'var(--no)'; m.textContent = 'Terjadi kesalahan saat mengunggah.'; btn.disabled = false; btn.textContent = 'Unggah Sekarang'; }
   };
   rd.readAsArrayBuffer(f);
 }
 
-loadSheets();
+render();
+loadHome();
 </script>
 </body>
 </html>
